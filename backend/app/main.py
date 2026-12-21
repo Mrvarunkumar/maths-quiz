@@ -37,9 +37,14 @@ def _ensure_participant_usn_column() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if len(SECRET_KEY) < 32 or "replace-this" in SECRET_KEY or SECRET_KEY == "local-development-secret-change-before-deploy":
-        raise RuntimeError("Set a unique SECRET_KEY of at least 32 characters in backend/.env before starting MathQuest.")
+        raise RuntimeError(
+            "Set SECRET_KEY (>=32 chars) as a Render Environment Variable or in backend/.env. "
+            f"Current length: {len(SECRET_KEY)}."
+        )
     if len(ADMIN_PASSWORD) < 8 or ADMIN_PASSWORD in {"change-me-now", "change-this-admin-password"}:
-        raise RuntimeError("Set a unique ADMIN_PASSWORD of at least 8 characters in backend/.env before starting MathQuest.")
+        raise RuntimeError(
+            "Set ADMIN_PASSWORD (>=8 chars) as a Render Environment Variable or in backend/.env."
+        )
     Base.metadata.create_all(bind=engine)
     _ensure_participant_usn_column()
     db = SessionLocal()

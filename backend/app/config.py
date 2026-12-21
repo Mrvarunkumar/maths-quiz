@@ -1,8 +1,10 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
-# Override stale values from an earlier process lifetime when uvicorn --reload restarts modules.
-load_dotenv(override=True)
+# Load backend/.env explicitly so it works regardless of the process working directory.
+# Real environment variables (Render dashboard, shell) always take priority.
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
 
 def _database_url() -> str:
@@ -21,7 +23,7 @@ FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173").rstrip("
 
 def get_frontend_origin() -> str:
     """Read FRONTEND_ORIGIN at request time so QR links update without killing the server."""
-    load_dotenv(override=True)
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
     return os.getenv("FRONTEND_ORIGIN", FRONTEND_ORIGIN).rstrip("/")
 CORS_ORIGINS = [x.strip() for x in os.getenv("CORS_ORIGINS", FRONTEND_ORIGIN).split(",") if x.strip()]
 # Allows any local dev/static-server port and common private LAN addresses to call the API.

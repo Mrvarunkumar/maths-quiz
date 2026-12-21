@@ -1,0 +1,43 @@
+# Render Blueprint for MathQuest 2026
+# Create backend as a Python Web Service and frontend as a Static Site.
+# Set the environment variables in the Render dashboard (or edit the sync:false values below).
+
+services:
+  - type: web
+    name: mathquest-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: mathquest-admin
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: EVENT_NAME
+        value: MathQuest 2026
+      - key: TOKEN_EXPIRE_HOURS
+        value: "24"
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+
+  - type: static
+    name: mathquest-frontend
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticBuildPath: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - source: /((?!assets/).*)
+        destination: /index.html

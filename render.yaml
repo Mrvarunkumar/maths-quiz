@@ -1,8 +1,8 @@
+
 # Render Blueprint for MathQuest 2026
-# Create backend as a Python Web Service and frontend as a Static Site.
-# Set the environment variables in the Render dashboard (or edit the sync:false values below).
 
 services:
+  # Python FastAPI backend
   - type: web
     name: mathquest-backend
     runtime: python
@@ -30,14 +30,17 @@ services:
       - key: PYTHON_VERSION
         value: "3.12.0"
 
-  - type: static
+  # React + Vite frontend
+  - type: web
     name: mathquest-frontend
+    runtime: static
     rootDir: frontend
     buildCommand: npm install && npm run build
-    staticBuildPath: frontend/dist
+    staticPublishPath: dist
     envVars:
       - key: VITE_API_URL
-        sync: false
+        value: https://maths-quiz-sb2n.onrender.com
     routes:
-      - source: /((?!assets/).*)
+      - type: rewrite
+        source: /*
         destination: /index.html
